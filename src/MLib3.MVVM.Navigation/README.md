@@ -32,6 +32,10 @@ builder.Services.AddNavigation();
 
 This registers the non-generic `INavigator` (which internally manages `IViewModel`).
 
+The DI container disposes the `Navigator` when the container is disposed. Dispose manually created
+`Navigator` instances to unsubscribe from the underlying navigator; disposing the wrapper does not
+dispose the underlying navigator.
+
 ---
 
 ## Classes and Interfaces
