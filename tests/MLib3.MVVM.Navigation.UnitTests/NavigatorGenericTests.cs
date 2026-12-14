@@ -51,13 +51,83 @@ public class NavigatorGenericTests
         // Arrange
         var vm = Substitute.For<IViewModel>();
         var propertyName = string.Empty;
-        _sut.PropertyChanged += (sender, args) => propertyName = args.PropertyName;
+        var notificationCount = 0;
+        _sut.PropertyChanged += (sender, args) =>
+        {
+            propertyName = args.PropertyName;
+            notificationCount++;
+        };
 
         // Act
         _sut.Push(vm);
 
         // Assert
         propertyName.Should().Be(nameof(_sut.CurrentViewModel));
+        notificationCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void Pop_ShouldNotifyPropertyChanged()
+    {
+        // Arrange
+        _sut.Push(Substitute.For<IViewModel>());
+        _sut.Push(Substitute.For<IViewModel>());
+        var propertyName = string.Empty;
+        var notificationCount = 0;
+        _sut.PropertyChanged += (sender, args) =>
+        {
+            propertyName = args.PropertyName;
+            notificationCount++;
+        };
+
+        // Act
+        _sut.Pop();
+
+        // Assert
+        propertyName.Should().Be(nameof(_sut.CurrentViewModel));
+        notificationCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void Goto_ShouldNotifyPropertyChanged()
+    {
+        // Arrange
+        _sut.Push(Substitute.For<IViewModel>());
+        var propertyName = string.Empty;
+        var notificationCount = 0;
+        _sut.PropertyChanged += (sender, args) =>
+        {
+            propertyName = args.PropertyName;
+            notificationCount++;
+        };
+
+        // Act
+        _sut.Goto(Substitute.For<IViewModel>());
+
+        // Assert
+        propertyName.Should().Be(nameof(_sut.CurrentViewModel));
+        notificationCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void Slide_ShouldNotifyPropertyChanged()
+    {
+        // Arrange
+        _sut.Push(Substitute.For<IViewModel>());
+        var propertyName = string.Empty;
+        var notificationCount = 0;
+        _sut.PropertyChanged += (sender, args) =>
+        {
+            propertyName = args.PropertyName;
+            notificationCount++;
+        };
+
+        // Act
+        _sut.Slide(Substitute.For<IViewModel>());
+
+        // Assert
+        propertyName.Should().Be(nameof(_sut.CurrentViewModel));
+        notificationCount.Should().Be(1);
     }
 
     [Fact]

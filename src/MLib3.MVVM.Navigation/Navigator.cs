@@ -24,11 +24,13 @@ namespace MLib3.MVVM.Navigation;
 ///         navigation methods like <c>GotoSettings()</c> or <c>PushProductDetails(vm)</c>.
 ///         Custom methods should focus strictly on navigation transitions and avoid business logic.
 ///     </para>
+///     Dispose manually created instances to unsubscribe from the underlying navigator.
 /// </remarks>
-public partial class Navigator : INavigator
+public partial class Navigator : INavigator, IDisposable
 {
     private readonly INavigator<IViewModel> _navigator;
     private readonly IServiceProvider _serviceProvider;
+    private int _disposed;
 
     /// <inheritdoc />
     public IObservable<NavigationChangedInfo<IViewModel>> NavigationChanged => _navigator.NavigationChanged;
@@ -48,6 +50,7 @@ public partial class Navigator : INavigator
     {
         _serviceProvider = serviceProvider;
         _navigator = navigator;
+        _navigator.PropertyChanged += ForwardPropertyChanged;
     }
 
     /// <inheritdoc />
@@ -75,10 +78,15 @@ public partial class Navigator : INavigator
     }
 
     /// <inheritdoc />
-    public event PropertyChangedEventHandler? PropertyChanged
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>
+    /// Unsubscribes from the underlying navigator without disposing it.
+    /// </summary>
+    public void Dispose()
     {
-        add => _navigator.PropertyChanged += value;
-        remove => _navigator.PropertyChanged -= value;
+        if (Interlocked.Exchange(ref _disposed, 1) == 0)
+            _navigator.PropertyChanged -= ForwardPropertyChanged;
     }
 
     /// <summary>
@@ -136,5 +144,10 @@ public partial class Navigator : INavigator
 
         _navigator.Slide(viewModel);
         return Result.Ok(viewModel);
+    }
+
+    private void ForwardPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        PropertyChanged?.Invoke(this, args);
     }
 }
